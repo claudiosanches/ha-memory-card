@@ -19,9 +19,11 @@ Memory Card reads the code in the browser and checks your copies first:
   barcode, platform and region filled in. From the wishlist, the copy goes on
   the wishlist.
 
-UPCitemdb allows 100 lookups a day without an account. Viewers only check
-copies in the collection, so they cannot use up the daily lookups. With the
-`external_services` option off, scans only check your copies.
+UPCitemdb allows 100 lookups a day without an account. After a lookup, the
+scan shows how many are left today. Once they run out, it says when lookups
+resume, and Memory Card does not ask UPCitemdb again until then. Viewers only
+check copies in the collection, so they cannot use up the daily lookups. With
+the `external_services` option off, scans only check your copies.
 
 To save a barcode on a copy you already have, edit the copy on its
 [game page](game.md) and fill in **Barcode**.

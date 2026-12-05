@@ -230,7 +230,8 @@ your copies, so in a shop you can see whether you already own a game. When no
 copy has the code, it asks [UPCitemdb](https://www.upcitemdb.com) for the
 product name, then lets you pick the game and add the copy with the barcode,
 platform and region filled in. UPCitemdb allows 100 lookups a day without an
-account. With `external_services` off, only your own copies are checked, and
+account; the scan shows how many are left and, once they run out, when lookups
+resume. With `external_services` off, only your own copies are checked, and
 viewers only ever check your copies, so they cannot use up the daily lookups.
 If the photo cannot be read, type the digits under the bars instead.
 

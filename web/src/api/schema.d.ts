@@ -1030,7 +1030,14 @@ export interface components {
             /** @description Copies in the collection with this barcode. */
             copies: components["schemas"]["BarcodeCopy"][];
             lookup: components["schemas"]["LookupOutcome"];
+            /**
+             * Format: int32
+             * @description Lookups the database still allows, when it said.
+             */
+            lookups_left?: number | null;
             product?: components["schemas"]["Product"] | null;
+            /** @description With `limited`, when the database takes lookups again, when it said. */
+            resumes_at?: string | null;
         };
         /**
          * @description Physical copies only.
@@ -1567,7 +1574,7 @@ export interface components {
             unlinked_title?: string | null;
         };
         /** @enum {string} */
-        LookupOutcome: "in_collection" | "found" | "not_found" | "not_in_collection" | "offline" | "failed";
+        LookupOutcome: "in_collection" | "found" | "not_found" | "not_in_collection" | "offline" | "limited" | "failed";
         MatchCandidate: components["schemas"]["SearchHit"] & {
             /**
              * Format: int32

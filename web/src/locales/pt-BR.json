@@ -1015,7 +1015,11 @@
     "unknown": "A base de códigos de barras não conhece este código. Informe o jogo você mesmo.",
     "notOwned": "Nenhuma cópia da coleção tem este código de barras.",
     "offline": "O Memory Card está configurado para ficar offline, então não pode consultar o código. Informe o jogo você mesmo.",
-    "failed": "A base de códigos de barras não respondeu. Ela permite 100 consultas por dia; tente mais tarde ou informe o jogo você mesmo."
+    "failed": "A base de códigos de barras não respondeu. Tente mais tarde ou informe o jogo você mesmo.",
+    "limited": "A base de códigos de barras não aceita mais consultas por enquanto. Tente mais tarde ou informe o jogo você mesmo.",
+    "limitedUntil": "A base de códigos de barras só aceita novas consultas às {{time}}. Informe o jogo você mesmo ou tente de novo nesse horário.",
+    "lookupsLeft_one": "Resta {{count}} consulta de código de barras hoje",
+    "lookupsLeft_other": "Restam {{count}} consultas de código de barras hoje"
   },
   "tags": {
     "link": "Vincular tag NFC",

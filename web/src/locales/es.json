@@ -1015,7 +1015,11 @@
     "unknown": "La base de códigos de barras no conoce este código. Introduce el juego tú.",
     "notOwned": "Ninguna copia de la colección tiene este código de barras.",
     "offline": "Memory Card está configurado para no conectarse a internet, así que no puede consultar el código. Introduce el juego tú.",
-    "failed": "La base de códigos de barras no respondió. Permite 100 consultas al día; inténtalo más tarde o introduce el juego tú."
+    "failed": "La base de códigos de barras no respondió. Inténtalo más tarde o introduce el juego tú.",
+    "limited": "La base de códigos de barras no admite más consultas por ahora. Inténtalo más tarde o introduce el juego tú.",
+    "limitedUntil": "La base de códigos de barras no admite más consultas hasta las {{time}}. Introduce el juego tú o inténtalo entonces.",
+    "lookupsLeft_one": "Queda {{count}} consulta de códigos de barras hoy",
+    "lookupsLeft_other": "Quedan {{count}} consultas de códigos de barras hoy"
   },
   "tags": {
     "link": "Vincular etiqueta NFC",

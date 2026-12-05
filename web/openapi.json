@@ -4182,6 +4182,15 @@
           "lookup": {
             "$ref": "#/components/schemas/LookupOutcome"
           },
+          "lookups_left": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Lookups the database still allows, when it said.",
+            "minimum": 0
+          },
           "product": {
             "oneOf": [
               {
@@ -4191,6 +4200,13 @@
                 "type": "null"
               }
             ]
+          },
+          "resumes_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "With `limited`, when the database takes lookups again, when it said."
           }
         }
       },
@@ -6112,6 +6128,7 @@
           "not_found",
           "not_in_collection",
           "offline",
+          "limited",
           "failed"
         ]
       },

@@ -20,9 +20,12 @@ Memory Card lee el código en el navegador y comprueba primero tus copias:
   copia con el código de barras, la plataforma y la región ya rellenados. Desde
   la lista de deseos, la copia se añade a la lista de deseos.
 
-UPCitemdb permite 100 consultas al día sin cuenta. Los lectores solo comprueban
-las copias de la colección, así que no consumen las consultas diarias. Con la opción
-`external_services` desactivada, las lecturas solo comprueban tus copias.
+UPCitemdb permite 100 consultas al día sin cuenta. Después de una consulta, la
+lectura muestra cuántas quedan hoy. Cuando se acaban, indica a qué hora vuelven
+las consultas, y Memory Card no vuelve a preguntar a UPCitemdb hasta entonces.
+Los lectores solo comprueban las copias de la colección, así que no consumen las
+consultas diarias. Con la opción `external_services` desactivada, las lecturas
+solo comprueban tus copias.
 
 Para guardar un código de barras en una copia que ya tienes, edita la copia en
 su [página del juego](game.md) y rellena **Código de barras**.

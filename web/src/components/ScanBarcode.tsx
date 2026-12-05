@@ -254,8 +254,14 @@ const NOT_FOUND_MESSAGE: Partial<Record<BarcodeLookup['lookup'], 'scan.offline' 
   not_in_collection: 'scan.notOwned',
 };
 
+/** The time lookups resume, rounded up to the minute so it is never early. */
+function resumeTime(at: string, locale: string) {
+  const minute = 60_000;
+  return new Date(Math.ceil(Date.parse(at) / minute) * minute).toLocaleTimeString(locale, { timeStyle: 'short' });
+}
+
 function Result({ lookup, onNext, onClose }: { lookup: BarcodeLookup; onNext: (title: string) => void; onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const canManage = useCanManage();
   const platforms = usePlatforms();
   const platformName = new Map((platforms.data ?? []).map((p) => [p.id, p.name]));
@@ -304,7 +310,16 @@ function Result({ lookup, onNext, onClose }: { lookup: BarcodeLookup; onNext: (t
         </Text>
       ) : (
         <Text size="sm">
-          {t(NOT_FOUND_MESSAGE[lookup.lookup] ?? 'scan.unknown')}
+          {lookup.lookup === 'limited'
+            ? lookup.resumes_at
+              ? t('scan.limitedUntil', { time: resumeTime(lookup.resumes_at, i18n.language) })
+              : t('scan.limited')
+            : t(NOT_FOUND_MESSAGE[lookup.lookup] ?? 'scan.unknown')}
+        </Text>
+      )}
+      {lookup.lookups_left != null && (
+        <Text size="xs" c="dimmed">
+          {t('scan.lookupsLeft', { count: lookup.lookups_left })}
         </Text>
       )}
       {canManage && (

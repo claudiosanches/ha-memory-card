@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A barcode scan shows how many UPCitemdb lookups are left today. Once they
+  run out, it says when lookups resume instead of saying the database did not
+  answer, and Memory Card stops asking UPCitemdb until then.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

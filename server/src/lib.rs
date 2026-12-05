@@ -56,6 +56,7 @@ pub struct AppState {
     pub tag_link: Arc<Mutex<Option<PendingLink>>>,
     /// For Home Assistant, the Supervisor and the barcode database.
     pub http: reqwest::Client,
+    pub barcode_pause: Arc<barcodes::Pause>,
     pub regional: Arc<tokio::sync::Mutex<regional::Cache>>,
 }
 
@@ -77,6 +78,7 @@ impl AppState {
             tag_status: Arc::new(Mutex::new(tags)),
             tag_link: Arc::default(),
             http: http::shared(),
+            barcode_pause: Arc::default(),
             regional: Arc::default(),
         }
     }

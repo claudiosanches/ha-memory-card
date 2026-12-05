@@ -6,28 +6,41 @@ use axum::Router;
 use axum::body::Body;
 use axum::extract::Query;
 use axum::http::{Request, StatusCode};
+use axum::response::IntoResponse;
 use axum::routing::get;
 use common::{SUPERVISOR, TestApp};
 use serde_json::{Value, json};
 use std::collections::HashMap;
+use time::format_description::well_known::Rfc3339;
+use time::{Duration, OffsetDateTime};
 
-/// A stand-in for UPCitemdb that knows one code and is over its limit for another.
+/// A stand-in for UPCitemdb that knows one code, fails for another and is over
+/// its limit for a third.
 async fn database() -> String {
     let stub = Router::new().route(
         "/lookup",
         get(|Query(query): Query<HashMap<String, String>>| async move {
             match query.get("upc").map(String::as_str) {
                 Some("4902370536485") => (
-                    StatusCode::OK,
+                    [("x-ratelimit-remaining", "42")],
                     axum::Json(json!({"code": "OK", "total": 1, "items": [
                         {"title": " Super Mario Odyssey - Nintendo Switch ", "brand": "Nintendo"}
                     ]})),
-                ),
-                Some("96385074") => (StatusCode::TOO_MANY_REQUESTS, axum::Json(json!({}))),
+                )
+                    .into_response(),
+                Some("036000291452") => StatusCode::BAD_GATEWAY.into_response(),
+                Some("96385074") => (
+                    StatusCode::TOO_MANY_REQUESTS,
+                    [("x-ratelimit-remaining", "0"), ("retry-after", "3600.5")],
+                    axum::Json(json!({})),
+                )
+                    .into_response(),
                 _ => (
                     StatusCode::NOT_FOUND,
+                    [("x-ratelimit-remaining", "41")],
                     axum::Json(json!({"code": "NOT_FOUND"})),
-                ),
+                )
+                    .into_response(),
             }
         }),
     );
@@ -76,11 +89,17 @@ async fn scans_find_copies_then_ask_the_database() {
         found["product"],
         json!({"title": "Super Mario Odyssey - Nintendo Switch", "brand": "Nintendo"})
     );
+    assert_eq!(found["lookups_left"], 42);
+    let (_, unknown) = look_up(&app, "4006381333931").await;
     assert_eq!(
-        look_up(&app, "4006381333931").await.1["lookup"],
-        "not_found"
+        (unknown["lookup"].clone(), unknown["lookups_left"].clone()),
+        (json!("not_found"), json!(41))
     );
-    assert_eq!(look_up(&app, "96385074").await.1["lookup"], "failed");
+    let (_, failed) = look_up(&app, "036000291452").await;
+    assert_eq!(
+        (failed["lookup"].clone(), failed["lookups_left"].clone()),
+        (json!("failed"), Value::Null)
+    );
 
     let (status, body) = look_up(&app, "4902370536484").await;
     assert_eq!(
@@ -100,6 +119,27 @@ async fn scans_find_copies_then_ask_the_database() {
         (status, body["field"].clone()),
         (StatusCode::UNPROCESSABLE_ENTITY, json!("barcode"))
     );
+}
+
+#[tokio::test]
+async fn a_limit_pauses_lookups_until_it_resumes() {
+    let url = database().await;
+    let app = TestApp::with_env(&[("MEMORY_CARD_BARCODE_URL", &url)]).await;
+    let before = OffsetDateTime::now_utc();
+    let (_, limited) = look_up(&app, "96385074").await;
+    assert_eq!(limited["lookup"], "limited");
+    let resumes = OffsetDateTime::parse(limited["resumes_at"].as_str().unwrap(), &Rfc3339).unwrap();
+    let wait = resumes - before;
+    assert!(
+        wait > Duration::minutes(59) && wait < Duration::minutes(61),
+        "{wait}"
+    );
+
+    // The database knows this one, but is not asked again before then.
+    let (_, paused) = look_up(&app, "4902370536485").await;
+    assert_eq!(paused["lookup"], "limited");
+    assert_eq!(paused["resumes_at"], limited["resumes_at"]);
+    assert_eq!(paused["product"], Value::Null);
 }
 
 #[tokio::test]
@@ -168,6 +208,7 @@ async fn product_text_is_cut_to_what_the_api_takes() {
     let product = memory_card::barcodes::lookup(&memory_card::http::shared(), &url, "1")
         .await
         .unwrap()
+        .product
         .unwrap();
     assert_eq!(product.title, "(".repeat(200));
     assert_eq!(product.brand.as_deref(), Some("b".repeat(100).as_str()));

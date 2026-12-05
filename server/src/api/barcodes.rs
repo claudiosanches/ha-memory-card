@@ -1,11 +1,13 @@
 use axum::extract::State;
 use axum::{Extension, Json};
 use serde::Serialize;
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
 use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::access::{Access, Role};
-use crate::barcodes::{self, Product};
+use crate::barcodes::{self, LookupError, Product};
 use crate::db::games::{self, BarcodeCopy};
 use crate::domain;
 use crate::error::{ApiError, ApiPath, ApiResult, ErrorBody};
@@ -18,6 +20,10 @@ pub struct BarcodeLookup {
     pub copies: Vec<BarcodeCopy>,
     pub product: Option<Product>,
     pub lookup: LookupOutcome,
+    /// Lookups the database still allows, when it said.
+    pub lookups_left: Option<u32>,
+    /// With `limited`, when the database takes lookups again, when it said.
+    pub resumes_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
@@ -32,7 +38,9 @@ pub enum LookupOutcome {
     NotInCollection,
     /// `external_services` is off.
     Offline,
-    /// The database could not be reached or refused, for example over its daily limit.
+    /// The database is over its lookup limit.
+    Limited,
+    /// The database could not be reached or gave an answer it should not.
     Failed,
 }
 
@@ -51,27 +59,52 @@ pub async fn look_up(
 ) -> ApiResult<Json<BarcodeLookup>> {
     let barcode = domain::barcode(&code).ok_or(ApiError::invalid("invalid_barcode", "barcode"))?;
     let copies = games::with_barcode(&state.db, &barcode).await?;
-
-    let (product, lookup) = if !copies.is_empty() {
-        (None, LookupOutcome::InCollection)
-    } else if access.role != Role::Manager {
-        (None, LookupOutcome::NotInCollection)
+    let mut answer = BarcodeLookup {
+        barcode,
+        copies,
+        product: None,
+        lookup: LookupOutcome::InCollection,
+        lookups_left: None,
+        resumes_at: None,
+    };
+    if !answer.copies.is_empty() {
+        return Ok(Json(answer));
+    }
+    answer.lookup = if access.role != Role::Manager {
+        LookupOutcome::NotInCollection
     } else if !state.config.external_services {
-        (None, LookupOutcome::Offline)
+        LookupOutcome::Offline
+    } else if let Some(until) = state.barcode_pause.until() {
+        answer.resumes_at = Some(rfc3339(until));
+        LookupOutcome::Limited
     } else {
-        match barcodes::lookup(&state.http, &state.config.barcode_url, &barcode).await {
-            Ok(Some(product)) => (Some(product), LookupOutcome::Found),
-            Ok(None) => (None, LookupOutcome::NotFound),
+        match barcodes::lookup(&state.http, &state.config.barcode_url, &answer.barcode).await {
+            Ok(found) => {
+                answer.product = found.product;
+                answer.lookups_left = found.lookups_left;
+                if answer.product.is_some() {
+                    LookupOutcome::Found
+                } else {
+                    LookupOutcome::NotFound
+                }
+            }
+            Err(LookupError::Limited(until)) => {
+                tracing::info!(resumes_at = ?until, "barcode database lookup limit reached");
+                if let Some(until) = until {
+                    state.barcode_pause.set(until);
+                }
+                answer.resumes_at = until.map(rfc3339);
+                LookupOutcome::Limited
+            }
             Err(err) => {
                 tracing::warn!(error = %err, "barcode lookup failed");
-                (None, LookupOutcome::Failed)
+                LookupOutcome::Failed
             }
         }
     };
-    Ok(Json(BarcodeLookup {
-        barcode,
-        copies,
-        product,
-        lookup,
-    }))
+    Ok(Json(answer))
+}
+
+fn rfc3339(at: OffsetDateTime) -> String {
+    at.format(&Rfc3339).expect("a UTC time formats")
 }

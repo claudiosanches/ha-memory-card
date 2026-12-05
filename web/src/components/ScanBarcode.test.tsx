@@ -132,6 +132,41 @@ describe('Scanning a barcode', () => {
     expect(within(owned).getByRole('link', { name: 'Super Mario Odyssey' })).toBeInTheDocument();
     expect(owned).toHaveTextContent(`Nintendo Switch · ${en.region.jp}`);
   });
+
+  it('says how many lookups are left', async () => {
+    mockApi({
+      'GET /api/games': [],
+      'GET /api/platforms': [SWITCH],
+      'GET /api/barcodes/4902370536485': { barcode: '4902370536485', copies: [], product: null, lookup: 'not_found', lookups_left: 1 },
+    });
+    renderAt('/');
+
+    await screen.findByRole('button', { name: en.scan.button });
+    scanPhoto();
+    const result = await screen.findByTestId('scan-result');
+    expect(result).toHaveTextContent(en.scan.unknown);
+    expect(result).toHaveTextContent('1 barcode lookup left today');
+  });
+
+  it('says when lookups resume after the limit', async () => {
+    mockApi({
+      'GET /api/games': [],
+      'GET /api/platforms': [SWITCH],
+      'GET /api/barcodes/4902370536485': {
+        barcode: '4902370536485',
+        copies: [],
+        product: null,
+        lookup: 'limited',
+        resumes_at: '2026-12-05T16:29:10Z',
+      },
+    });
+    renderAt('/');
+
+    await screen.findByRole('button', { name: en.scan.button });
+    scanPhoto();
+    const time = new Date('2026-12-05T16:30:00Z').toLocaleTimeString('en', { timeStyle: 'short' });
+    expect(await screen.findByTestId('scan-result')).toHaveTextContent(en.scan.limitedUntil.replace('{{time}}', time));
+  });
 });
 
 describe('Scanning with the camera', () => {

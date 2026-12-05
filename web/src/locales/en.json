@@ -1015,7 +1015,11 @@
     "unknown": "The barcode database does not know this code. Enter the game yourself.",
     "notOwned": "No copy in the collection has this barcode.",
     "offline": "Memory Card is set to stay offline, so it cannot look the code up. Enter the game yourself.",
-    "failed": "The barcode database did not answer. It allows 100 lookups a day; try again later or enter the game yourself."
+    "failed": "The barcode database did not answer. Try again later or enter the game yourself.",
+    "limited": "The barcode database allows no more lookups for now. Try again later or enter the game yourself.",
+    "limitedUntil": "The barcode database allows no more lookups until {{time}}. Enter the game yourself or try again then.",
+    "lookupsLeft_one": "{{count}} barcode lookup left today",
+    "lookupsLeft_other": "{{count}} barcode lookups left today"
   },
   "tags": {
     "link": "Link NFC tag",
