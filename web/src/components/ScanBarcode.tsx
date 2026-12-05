@@ -293,6 +293,12 @@ function Result({ lookup, onNext, onClose }: { lookup: BarcodeLookup; onNext: (t
   }
 
   const product = lookup.product;
+  const message =
+    lookup.lookup === 'limited'
+      ? lookup.resumes_at
+        ? t('scan.limitedUntil', { time: resumeTime(lookup.resumes_at, i18n.language) })
+        : t('scan.limited')
+      : t(NOT_FOUND_MESSAGE[lookup.lookup] ?? 'scan.unknown');
   return (
     <Stack data-testid="scan-result">
       <Text size="sm" c="dimmed">
@@ -308,14 +314,10 @@ function Result({ lookup, onNext, onClose }: { lookup: BarcodeLookup; onNext: (t
             </Text>
           )}
         </Text>
+      ) : lookup.lookup === 'limited' || lookup.lookup === 'failed' ? (
+        <Alert color="yellow">{message}</Alert>
       ) : (
-        <Text size="sm">
-          {lookup.lookup === 'limited'
-            ? lookup.resumes_at
-              ? t('scan.limitedUntil', { time: resumeTime(lookup.resumes_at, i18n.language) })
-              : t('scan.limited')
-            : t(NOT_FOUND_MESSAGE[lookup.lookup] ?? 'scan.unknown')}
-        </Text>
+        <Text size="sm">{message}</Text>
       )}
       {lookup.lookups_left != null && (
         <Text size="xs" c="dimmed">

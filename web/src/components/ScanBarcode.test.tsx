@@ -165,7 +165,8 @@ describe('Scanning a barcode', () => {
     await screen.findByRole('button', { name: en.scan.button });
     scanPhoto();
     const time = new Date('2026-12-05T16:30:00Z').toLocaleTimeString('en', { timeStyle: 'short' });
-    expect(await screen.findByTestId('scan-result')).toHaveTextContent(en.scan.limitedUntil.replace('{{time}}', time));
+    const result = await screen.findByTestId('scan-result');
+    expect(within(result).getByRole('alert')).toHaveTextContent(en.scan.limitedUntil.replace('{{time}}', time));
   });
 });
 
