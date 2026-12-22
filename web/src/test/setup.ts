@@ -33,6 +33,14 @@ class ResizeObserverStub {
 }
 window.ResizeObserver = ResizeObserverStub;
 
+// jsdom has no layout, so every box is empty at the viewport's corner. Mantine
+// takes a field there for scrolled out of view and hides its dropdown.
+Object.defineProperties(document.documentElement, {
+  clientWidth: { value: 1024 },
+  clientHeight: { value: 768 },
+});
+Element.prototype.getBoundingClientRect = () => new DOMRect(10, 10, 100, 20);
+
 Object.defineProperty(document, 'fonts', {
   value: { addEventListener: () => {}, removeEventListener: () => {}, ready: Promise.resolve() },
 });
