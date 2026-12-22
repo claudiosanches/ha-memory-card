@@ -10,6 +10,10 @@ updates:
     target-branch: dev
     schedule:
       interval: weekly
+    groups:
+      # Each Mantine package needs the others at its own version.
+      mantine:
+        patterns: ["@mantine/*"]
     ignore:
       # typescript-eslint and openapi-typescript call TypeScript's compiler API,
       # which TypeScript 7 does not export.
