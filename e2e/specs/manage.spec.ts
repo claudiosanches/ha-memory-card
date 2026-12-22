@@ -59,7 +59,11 @@ test('platforms: add from the catalog, reorder, remove, delete a custom one', as
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
   await page.mouse.down();
   await page.mouse.move(grip.x + grip.width / 2, above.y + above.height / 2, { steps: 12 });
+  // The page shows the new order before the server has it, and a reload would
+  // cancel the save.
+  const saved = page.waitForResponse((response) => response.url().endsWith('/api/platforms/order'));
   await page.mouse.up();
+  expect((await saved).ok()).toBe(true);
   const before = async () => {
     const ids = await yours.evaluateAll((rows) => rows.map((row) => row.getAttribute('data-testid')));
     return ids.indexOf(neighbour) - ids.indexOf(moved);
