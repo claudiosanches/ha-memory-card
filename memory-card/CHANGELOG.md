@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   run out, it says when lookups resume instead of saying the database did not
   answer, and Memory Card stops asking UPCitemdb until then.
 
+### Security
+
+- Dependencies are up to date. This includes a serde_json release that fixes
+  three security advisories in how it reads JSON (RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650 and RUSTSEC-2026-0659).
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

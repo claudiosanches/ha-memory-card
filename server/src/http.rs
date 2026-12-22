@@ -19,6 +19,9 @@ pub fn shared() -> reqwest::Client {
 /// address.
 fn builder() -> reqwest::ClientBuilder {
     // reqwest is built without a crypto provider; an error means one is installed.
+    // rustls deprecates ring for its lack of post-quantum key exchange, but the
+    // alternative, aws-lc, is OpenSSL-licensed code that deny.toml refuses.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     reqwest::Client::builder()
         .user_agent(concat!("memory-card/", env!("CARGO_PKG_VERSION")))
